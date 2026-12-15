@@ -20,6 +20,17 @@
 | 없는 데이터 | `/notes/999` 접속 | "존재하지 않는 메모입니다." |
 | Not Found | `/abc` 접속 | 404 페이지 |
 
+### CRUD 동작 화면 (배포 URL에서 캡처, 2026-12-16)
+| 단계 | 화면 | 확인 내용 |
+|---|---|---|
+| 1. 목록 조회 (Read) | ![목록](images/crud-1-list.png) | `/notes`에서 Supabase 데이터가 카드로 표시됨 |
+| 2. 등록 폼 검증 | ![검증](images/crud-2-validation.png) | 빈 값 제출 시 "제목을 입력하세요." / "내용을 입력하세요." |
+| 3. 등록 (Create) | ![등록](images/crud-3-create.png) | 저장 후 `/notes/3` 상세로 이동 + "메모가 등록되었습니다." |
+| 4. 수정 폼 | ![수정 폼](images/crud-4-edit-form.png) | `/notes/3/edit`에 기존 값이 채워진 상태에서 제목 변경 |
+| 5. 수정 (Update) | ![수정](images/crud-5-update.png) | 바뀐 제목 "(수정됨)" 표시 + "메모가 수정되었습니다." |
+| 6. 삭제 확인 | ![삭제 확인](images/crud-6-delete-confirm.png) | 삭제 클릭 시 "정말 삭제할까요?" + 삭제 확인/취소 |
+| 7. 삭제 (Delete) | ![삭제](images/crud-7-deleted.png) | `/notes`로 이동 + "메모가 삭제되었습니다.", 목록에서 사라짐 |
+
 ## 기술 스택
 - React 19 (Vite), React Router 7
 - Supabase (Database + Auth)
