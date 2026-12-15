@@ -9,7 +9,21 @@
 - React 19 (Vite), React Router 7
 - Supabase (Database + Auth)
 - 순수 CSS
-- 배포: Vercel
+- 배포: Netlify
+
+## Supabase를 고른 이유
+- **테이블 하나로 끝나는 CRUD에 맞음:** 메모는 `notes` 테이블 하나면 된다. Supabase는 PostgreSQL 테이블을 만들면 바로 REST API가 생겨서, `supabase.from('notes').select()`처럼 SQL과 비슷한 문법으로 조회·등록·수정·삭제를 할 수 있다. Firebase(Firestore)는 문서/컬렉션 구조라 표 형태 데이터에는 Supabase가 더 직관적이었다.
+- **DB와 로그인이 한 곳에:** Auth가 같이 들어 있어서 보너스(로그인, 보호 라우트)를 추가 서비스 없이 붙일 수 있었다. `user_id` 기본값을 `auth.uid()`로 두면 로그인한 사람의 id가 자동으로 저장된다.
+- **권한을 DB에서 처리:** RLS(Row Level Security) 정책으로 "조회는 누구나, 수정·삭제는 작성자만"을 DB 단에서 막는다. 프론트에서 버튼을 숨기는 것만으로는 막을 수 없는 요청까지 차단된다.
+
+## 연동하면서 어려웠던 점과 해결
+| 문제 | 원인 | 해결 |
+|---|---|---|
+| 수정·삭제를 눌러도 에러 없이 아무것도 안 바뀜 | RLS에 막히면 Supabase는 에러 대신 "0개 행 변경"으로 응답함 | `.select()`로 바뀐 행을 돌려받고, 0개면 직접 에러를 던져 화면에 "권한이 없거나 존재하지 않는 메모" 표시 (`lib/notesApi.js`) |
+| 없는 id로 상세 접근 시 에러 화면이 뜸 | `.single()`은 결과가 0개면 에러를 냄 | `.maybeSingle()`로 바꿔서 없으면 `null` → EmptyState "존재하지 않는 메모" |
+| 가입 후 바로 로그인이 안 됨 | 기본 설정이 이메일 인증 필수 | Auth 설정에서 Confirm email을 꺼서 가입 즉시 로그인 |
+| 배포 사이트에서 `/notes/1` 새로고침 시 404 | SPA는 `index.html` 하나뿐인데 서버가 해당 경로 파일을 찾음 | `public/_redirects`로 모든 경로를 `index.html`로 보냄 |
+| API 키를 GitHub에 올리면 안 됨 | 과제 보안 조건 | `.env`에 두고 `.gitignore`에 추가, 배포 환경은 Netlify 환경변수로 등록 |
 
 ## 실행 방법
 ```bash
@@ -26,7 +40,7 @@ VITE_SUPABASE_ANON_KEY=Supabase의 anon(publishable) 키
 npm run dev      # 개발 서버 http://localhost:5173
 npm run build    # 배포용 빌드
 ```
-배포 시에는 Vercel 대시보드 → Settings → Environment Variables에 같은 두 값을 등록합니다.
+배포 시에는 Netlify → Site configuration → Environment variables에 같은 두 값을 등록합니다.
 
 ### Supabase 테이블
 ```sql
